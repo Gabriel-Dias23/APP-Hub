@@ -1,0 +1,59 @@
+{
+  "topicos": [
+    {
+      "id": "1",
+      "titulo": "Como funciona o sistema de créditos?",
+      "autor": "Maria Silva",
+      "data": "10/04/2026",
+      "descricao": "Alguém pode me explicar como funciona o cálculo de créditos por disciplina?",
+      "comentarios": [
+        {
+          "id": "c1",
+          "autor": "João Pedro",
+          "texto": "Cada disciplina tem um número de créditos proporcional à carga horária!",
+          "data": "10/04/2026"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "titulo": "Dúvida sobre o TCC",
+      "autor": "Carlos Mendes",
+      "data": "12/04/2026",
+      "descricao": "Qual é o prazo para entrega do pré-projeto do TCC este semestre?",
+      "comentarios": []
+    }
+  ],
+  "aulas": [
+    {
+      "id": "1",
+      "materia": "Desenvolvimento Mobile",
+      "horario": "19:00",
+      "icone": "cellphone",
+      "diaSemana": "Segunda-feira"
+    },
+    {
+      "id": "2",
+      "materia": "Engenharia de Software",
+      "horario": "20:50",
+      "icone": "laptop",
+      "diaSemana": "Terça-feira"
+    },
+    {
+      "id": "3",
+      "materia": "Banco de Dados",
+      "horario": "19:00",
+      "icone": "database",
+      "diaSemana": "Quarta-feira"
+    }
+  ],
+  "usuarios": [
+    {
+      "id": "1",
+      "ra": "admin",
+      "senha": "123",
+      "nome": "Aluno Teste",
+      "curso": "Engenharia de Software"
+    }
+  ]
+}
