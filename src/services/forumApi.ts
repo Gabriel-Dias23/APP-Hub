@@ -1,6 +1,8 @@
+import Constants from 'expo-constants';
 
-
-export const BASE_URL = 'https://capsize-vendor-unboxed.ngrok-free.dev'; // ← sua URL do ngrok
+export const BASE_URL =
+  (Constants.manifest && (Constants.manifest as any).extra?.API_BASE_URL) ||
+  'https://capsize-vendor-unboxed.ngrok-free.dev'; // ← sua URL do ngrok (fallback)
 
 export type Comentario = {
   id: string;

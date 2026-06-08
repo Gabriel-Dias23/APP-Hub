@@ -12,6 +12,12 @@
           "autor": "João Pedro",
           "texto": "Cada disciplina tem um número de créditos proporcional à carga horária!",
           "data": "10/04/2026"
+        },
+        {
+          "id": "c1776781387825",
+          "autor": "Você",
+          "texto": "Oi",
+          "data": "21/04/2026"
         }
       ]
     },
@@ -51,9 +57,10 @@
     {
       "id": "1",
       "ra": "admin",
-      "senha": "123",
+      "senha": "REPLACE_WITH_TEST_ACCOUNT",
       "nome": "Aluno Teste",
       "curso": "Engenharia de Software"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

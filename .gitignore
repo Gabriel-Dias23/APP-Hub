@@ -33,9 +33,20 @@ yarn-error.*
 # local env files
 .env*.local
 
+# local env and JSONSERVER fixtures
+.env
+JSONSERVER/db.json
+
 # typescript
 *.tsbuildinfo
 
 # generated native folders
 /ios
 /android
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

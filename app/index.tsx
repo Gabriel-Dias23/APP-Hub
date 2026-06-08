@@ -1,4 +1,6 @@
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { Button, Surface, Text, TextInput } from 'react-native-paper';
@@ -8,16 +10,39 @@ export default function LoginScreen() {
   const [senha, setSenha] = useState('');
   const router = useRouter();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !senha.trim()) {
       Alert.alert('Erro', 'Por favor, insira o e-mail e a senha.');
       return;
     }
 
-    if (email === 'admin' && senha === '123') {
+    const API_BASE_URL =
+      (Constants.manifest && (Constants.manifest as any).extra?.API_BASE_URL) ||
+      'http://localhost:3001';
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha }),
+      });
+
+      if (!res.ok) {
+        Alert.alert('Acesso Negado', 'E-mail ou senha incorretos.');
+        return;
+      }
+
+      const data = await res.json();
+      const token = data?.accessToken || data?.token;
+      if (!token) {
+        Alert.alert('Erro', 'Resposta de autenticação inválida.');
+        return;
+      }
+
+      await SecureStore.setItemAsync('accessToken', token);
       router.replace('/(tabs)/' as any);
-    } else {
-      Alert.alert('Acesso Negado', 'E-mail ou senha incorretos.');
+    } catch (err) {
+      Alert.alert('Erro', err instanceof Error ? err.message : 'Erro no login');
     }
   };
 

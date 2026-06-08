@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-06-08T00:00:00Z",
+  "summary": {
+    "total_checks": 12,
+    "failed": 6,
+    "passed": 6
+  },
+  "checks": [
+    {
+      "id": "CHK001",
+      "categoria": "Credenciais hardcoded",
+      "arquivo": "app/index.tsx",
+      "linha": 17,
+      "risco": "Crítico",
+      "status": "FAIL",
+      "evidencia": "if (email === 'admin' && senha === '123') {",
+      "causa": "Autenticação em cliente com credenciais estáticas para desenvolvimento; credenciais embutidas no código e expostas no repositório.",
+      "correcao": "Remover verificação de credenciais no cliente. Implementar endpoint de autenticação no backend que retorne um token. No cliente, enviar credenciais ao backend via HTTPS e armazenar apenas o token em armazenamento seguro (ex.: expo-secure-store). Exemplo curto:\n\n// chamada segura ao backend\nconst res = await fetch(`${API_BASE_URL}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, senha }) });\nif (!res.ok) throw new Error('Credenciais inválidas');\nconst { accessToken } = await res.json();\nawait SecureStore.setItemAsync('accessToken', accessToken);"
+    },
+    {
+      "id": "CHK002",
+      "categoria": "Endpoint/Config hardcoded",
+      "arquivo": "src/services/forumApi.ts",
+      "linha": 1,
+      "risco": "Médio",
+      "status": "FAIL",
+      "evidencia": "export const BASE_URL = 'https://capsize-vendor-unboxed.ngrok-free.dev';",
+      "causa": "Endpoint (ngrok) embutido no código-fonte, vazando possível infraestrutura temporária e criando dependência rígida de ambiente.",
+      "correcao": "Externalizar `BASE_URL` para variáveis de ambiente ou `app.config.js`/`expo.extra`. Exemplo: usar `Constants.manifest.extra.API_BASE_URL` ou `process.env` em build pipeline e não comitar `.env` com valores reais."
+    },
+    {
+      "id": "CHK003",
+      "categoria": "Credenciais em testes",
+      "arquivo": "tests/navigation.spec.ts",
+      "linha": 39,
+      "risco": "Médio",
+      "status": "FAIL",
+      "evidencia": "await email.fill('admin'); if (await senha.count()) await senha.fill('123');",
+      "causa": "Credenciais de teste embutidas nos testes automatizados; se compartilhadas em repositório/CI, podem ser reutilizadas indevidamente.",
+      "correcao": "Externalizar credenciais de teste para variáveis de ambiente (ex.: `TEST_ADMIN_USER`, `TEST_ADMIN_PASS`) e configurar secrets no CI. Evitar defaults que sejam credenciais reais."
+    },
+    {
+      "id": "CHK004",
+      "categoria": "Fixtures com credenciais",
+      "arquivo": "JSONSERVER/db.json",
+      "linha": 60,
+      "risco": "Alto",
+      "status": "FAIL",
+      "evidencia": "\"ra\": \"admin\", \"senha\": \"123\"",
+      "causa": "Dados de usuário com senha em texto foram comitados como fixtures, expondo credenciais reutilizáveis no repositório.",
+      "correcao": "Substituir senhas reais por placeholders ou gerar fixtures dinamicamente em scripts de seed. Remover `db.json` sensível do histórico Git, e adicionar arquivo de seed seguro fora do controle de versão."
+    },
+    {
+      "id": "CHK005",
+      "categoria": "Armazenamento de segredos (AsyncStorage/SecureStore)",
+      "arquivo": "N/A",
+      "linha": null,
+      "risco": "Médio",
+      "status": "PASS",
+      "evidencia": "Nenhuma ocorrência de `AsyncStorage` ou `SecureStore` encontrada no código; apenas menção em `tests/TEST_REPORT.md` como sugestão de uso de cache.",
+      "causa": "Não há uso inseguro detectado de AsyncStorage para segredos no código atual.",
+      "correcao": "Se for necessário armazenar tokens, usar `expo-secure-store` ou Keychain/Keystore nativo; documentar política de armazenamento seguro. Exemplo: `await SecureStore.setItemAsync('accessToken', token);`"
+    },
+    {
+      "id": "CHK006",
+      "categoria": "Documentação de armazenamento seguro",
+      "arquivo": "N/A",
+      "linha": null,
+      "risco": "Baixo",
+      "status": "FAIL",
+      "evidencia": "Nenhuma documentação encontrada descrevendo o uso de `SecureStore` ou procedimentos de rotação de tokens.",
+      "causa": "Política/procedimento ausente no repositório para armazenamento e rotação de segredos.",
+      "correcao": "Adicionar `SECURITY.md` ou seção na `CONTRIBUTING.md` com política de armazenamento de segredos e passos para rotação. Incluir exemplos de uso de `expo-secure-store`."
+    },
+    {
+      "id": "CHK007",
+      "categoria": "Exposição em logs",
+      "arquivo": "N/A",
+      "linha": null,
+      "risco": "Alto",
+      "status": "PASS",
+      "evidencia": "Nenhuma ocorrência de `console.log`/`console.warn`/`console.error` que imprima `token`/`senha` encontrada nas buscas de código.",
+      "causa": "Não foram detectados logs que exponham segredos no código atual.",
+      "correcao": "Manter prática de não imprimir segredos; adicionar lint rule (ex.: `no-console` em produção) e pipeline para filtrar logs sensíveis."
+    },
+    {
+      "id": "CHK008",
+      "categoria": "CI/CD e env exposure",
+      "arquivo": "playwright.config.ts",
+      "linha": 9,
+      "risco": "Médio",
+      "status": "PASS",
+      "evidencia": "dotenv está comentado (// dotenv.config({ path: path.resolve(__dirname, '.env') });) e não foi encontrado `.env` no repositório.",
+      "causa": "Nenhum `.env` comitado foi detectado; uso de `process.env` em testes indica dependência de variáveis de ambiente configuradas no CI.",
+      "correcao": "Garantir que secrets do CI estejam configurados corretamente e documentados; nunca comitar `.env` com valores reais."
+    },
+    {
+      "id": "CHK009",
+      "categoria": "Arquivos .env comitados",
+      "arquivo": "N/A",
+      "linha": null,
+      "risco": "Alto",
+      "status": "PASS",
+      "evidencia": "Busca por arquivos `.env` não retornou resultados no repositório.",
+      "causa": "Não há `.env` comitados detectados.",
+      "correcao": "Adicionar `.env` ao `.gitignore` e fornecer `.env.example` com placeholders."
+    },
+    {
+      "id": "CHK010",
+      "categoria": "Chaves/Certificados em assets",
+      "arquivo": "assets/",
+      "linha": null,
+      "risco": "Crítico",
+      "status": "PASS",
+      "evidencia": "Pasta `assets/` contém apenas imagens (`.png`); nenhuma ocorrência de `.pem`, `.key` ou '-----BEGIN PRIVATE KEY' encontrada.",
+      "causa": "Nenhuma chave privada ou certificado detectado em assets.",
+      "correcao": "Continuar proibindo chaves privadas em assets; manter boas práticas e revisões de PR para detectar adição indevida."
+    },
+    {
+      "id": "CHK011",
+      "categoria": "Procedimento de rotação de segredos",
+      "arquivo": "N/A",
+      "linha": null,
+      "risco": "Médio",
+      "status": "FAIL",
+      "evidencia": "Nenhum procedimento ou script encontrado (ex.: BFG/git-filter-repo) para remoção e rotação de segredos já comitados.",
+      "causa": "Falta de política e ferramentas para mitigar credenciais expostas historicamente.",
+      "correcao": "Documentar processo de remoção do histórico Git usando `git filter-repo` ou BFG e rotacionar credenciais afetadas; criar checklist de resposta a vazamento."
+    },
+    {
+      "id": "CHK012",
+      "categoria": "Autenticação no backend",
+      "arquivo": "app/index.tsx",
+      "linha": 17,
+      "risco": "Crítico",
+      "status": "FAIL",
+      "evidencia": "Autenticação local: if (email === 'admin' && senha === '123')",
+      "causa": "Lógica de validação de credenciais está no cliente, o que permite bypass e exposição de regras sensíveis.",
+      "correcao": "Remover validação no cliente; delegar autenticação ao backend com tokens JWT/OPAAM; implementar fluxo seguro de login e armazenamento de token em SecureStore."
+    }
+  ]
+}
